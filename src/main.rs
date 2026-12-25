@@ -49,12 +49,12 @@ fn main() -> wry::Result<()> {
 
     let mut web_context = WebContext::new(Some(get_data_dir()));
 
-    let _webview = WebViewBuilder::new(&window)
-        .with_web_context(&mut web_context)
+       let _webview = WebViewBuilder::with_web_context(&mut web_context)
         .with_url(TARGET_URL)
         .with_initialization_script(CUSTOM_STYLE_SCRIPT)
         .with_devtools(false)
-        .build()?;
+        .build(&window)?;
+
 
     // Горячая клавиша Alt + M для переключения игрового оверлея
     let hotkey_manager = GlobalHotKeyManager::new().unwrap();
