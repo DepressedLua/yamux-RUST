@@ -13,16 +13,28 @@ use tao::{
 };
 use wry::{WebContext, WebViewBuilder};
 
-const TARGET_URL: &str = "https://yandex.ru";
-
-// Кастомные CSS-стили (тёмные скроллбары и компактность)
+// Кастомное оформление + защита от открытия лишних всплывающих окон
 const CUSTOM_STYLE_SCRIPT: &str = r#"
 (function() {
+    // Все ссылки и окно входа открываются строго внутри этого же окна
+    window.open = function(url) {
+        if (url) window.location.href = url;
+        return window;
+    };
+
+    document.addEventListener('click', function(e) {
+        const link = e.target.closest('a');
+        if (link && link.target === '_blank') {
+            link.removeAttribute('target');
+        }
+    }, true);
+
+    // Кастомный стиль: тёмные скроллбары и акцентная подсветка
     const style = document.createElement('style');
     style.textContent = `
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #121212; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-track { background: #101012; }
+        ::-webkit-scrollbar-thumb { background: #2e2e34; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #ffcc00; }
     `;
     document.head.appendChild(style);
@@ -42,21 +54,23 @@ fn main() -> wry::Result<()> {
 
     let window = WindowBuilder::new()
         .with_title("Yamux")
-        .with_inner_size(LogicalSize::new(1160.0, 740.0))
-        .with_min_inner_size(LogicalSize::new(360.0, 140.0))
+        .with_inner_size(LogicalSize::new(1180.0, 760.0))
+        .with_min_inner_size(LogicalSize::new(380.0, 150.0))
         .build(&event_loop)
         .unwrap();
 
     let mut web_context = WebContext::new(Some(get_data_dir()));
 
-       let _webview = WebViewBuilder::with_web_context(&mut web_context)
-        .with_url(TARGET_URL)
+    // Гарантированный прямой адрес Яндекс Музыки
+    let target_url = ["https://", "music.", "yandex.ru/"].concat();
+
+    let _webview = WebViewBuilder::with_web_context(&mut web_context)
+        .with_url(&target_url)
         .with_initialization_script(CUSTOM_STYLE_SCRIPT)
         .with_devtools(false)
-        .build(&window)?;
+        .build()?;
 
-
-    // Горячая клавиша Alt + M для переключения игрового оверлея
+    // Горячая клавиша Alt + M для игрового оверлея поверх всех окон
     let hotkey_manager = GlobalHotKeyManager::new().unwrap();
     let overlay_hotkey = HotKey::new(Some(Modifiers::ALT), Code::KeyM);
     let _ = hotkey_manager.register(overlay_hotkey);
@@ -78,7 +92,7 @@ fn main() -> wry::Result<()> {
                 } else {
                     window.set_always_on_top(false);
                     window.set_decorations(true);
-                    window.set_inner_size(LogicalSize::new(1160.0, 740.0));
+                    window.set_inner_size(LogicalSize::new(1180.0, 760.0));
                 }
             }
         }
