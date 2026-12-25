@@ -68,7 +68,7 @@ fn main() -> wry::Result<()> {
         .with_url(&target_url)
         .with_initialization_script(CUSTOM_STYLE_SCRIPT)
         .with_devtools(false)
-        .build()?;
+        .build(&window)?;
 
     // Горячая клавиша Alt + M для игрового оверлея поверх всех окон
     let hotkey_manager = GlobalHotKeyManager::new().unwrap();
